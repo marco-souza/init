@@ -1,13 +1,15 @@
 /*
-Copyright © 2026 MARCO SOUZA <marco@tremtec.com>
+Copyright © 2026 Marco Souza <souza.marco@proton.me>
 */
 package cmd
 
 import (
 	"fmt"
 	"os"
+	"os/exec"
 
 	"github.com/marco-souza/init/internal/initializers"
+	"github.com/marco-souza/init/internal/inquiry"
 	"github.com/spf13/cobra"
 )
 
@@ -21,29 +23,26 @@ var rootCmd = &cobra.Command{
 			panic(err)
 		}
 
-		initTools := []initializers.Initializer{
-			{Name: "git", Command: "git init"},
-			{Name: "mise", Command: "mise init"},
-		}
+		iq := inquiry.New()
 
-		for _, tool := range initTools {
-			if yesToAll {
-				execTool(tool)
-				continue
+		iq.Push(&inquiry.ConfirmTool{Name: "git", YesToAll: yesToAll, Run: func() error {
+			cmd := exec.Command("zsh", "-c", "git init")
+			_, err := cmd.Output()
+			return err
+		}})
+
+		iq.Push(&inquiry.ConfirmTool{Name: "mise", YesToAll: yesToAll, Run: func() error {
+			// TODO: if find a mise.toml, ask if we should skip
+			// TODO: set up mise with .env + tasks
+			return err
+		}})
+
+		for {
+			if iq.Done() {
+				break
 			}
 
-			confirm, err := tool.Confirm()
-			if err != nil {
-				fmt.Printf("failed to init %s - %s\n", tool.Name, err)
-				continue
-			}
-
-			if !confirm {
-				fmt.Printf("skip %s init!\n", tool.Name)
-				continue
-			}
-
-			execTool(tool)
+			iq.ProcessNext()
 		}
 
 		fmt.Println("init completed! ✅")
