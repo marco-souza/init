@@ -30,6 +30,7 @@ Once the use select the Package Manager, we know the language and can filter out
 
 - [x] set up cobra project with cobra cli
 - [x] set up git
+- [ ] set up mise
 - [ ] set up other tools
 - [ ] set up execution pipelines
 
